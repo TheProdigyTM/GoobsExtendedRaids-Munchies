@@ -1,0 +1,22 @@
+{
+  "raidTimers": {
+    "enabled": true,
+    "additionalMinutes": 40,
+    "maxStockThresholdMinutes": 55,
+    "excludedLocations": [
+      "hideout",
+      "privatearea",
+      "suburbs",
+      "terminal",
+      "town",
+      "terminal_ui"
+    ],
+    "perMapAdditionalMinutes": {}
+  },
+  "munchies": {
+    "enabled": true,
+    "energyDrainMultiplier": 0.5,
+    "hydrationDrainMultiplier": 0.5
+  },
+  "verboseLog": false
+}

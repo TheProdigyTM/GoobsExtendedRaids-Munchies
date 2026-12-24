@@ -1,0 +1,8 @@
+{
+  "name": "goobs-extended-raids-and-munchies",
+  "author": "TheProdigalGoob",
+  "version": "1.0.0",
+  "license": "MIT",
+  "main": "GoobsExtendedRaids.Server.dll",
+  "sptVersion": "~5.0.0"
+}

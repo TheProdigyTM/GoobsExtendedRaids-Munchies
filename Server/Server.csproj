@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>GoobsExtendedRaids.Server</AssemblyName>
+    <RootNamespace>GoobsExtendedRaids</RootNamespace>
+    <OutputType>Library</OutputType>
+    <SptDir Condition="'$(SptPath)' != ''">$(SptPath)</SptDir>
+    <SptDir Condition="'$(SptDir)' == '' and '$(SPTPath)' != ''">$(SPTPath)</SptDir>
+    <SptDir Condition="'$(SptDir)' == '' and '$(SPT_GAME_DIR)' != ''">$(SPT_GAME_DIR)</SptDir>
+    <SptDir Condition="'$(SptDir)' == ''">D:\SPT 5.0</SptDir>
+    <ServerModDir>$(SptDir)\SPT_Runtime\user\mods\GoobsExtendedRaids</ServerModDir>
+    <DeployToSpt Condition="'$(DeployToSpt)' == ''">false</DeployToSpt>
+  </PropertyGroup>
+
+  <!-- NuGet has no SPTarkov 5.0.0 packages yet, so reference the DLLs from the 5.0 install (read only, never copied). -->
+  <ItemGroup>
+    <Reference Include="SPTarkov.Common">
+      <HintPath>$(SptDir)\SPT_Runtime\SPTarkov.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SPTarkov.DI">
+      <HintPath>$(SptDir)\SPT_Runtime\SPTarkov.DI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SPTarkov.Reflection">
+      <HintPath>$(SptDir)\SPT_Runtime\SPTarkov.Reflection.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SPTarkov.Server.Core">
+      <HintPath>$(SptDir)\SPT_Runtime\SPTarkov.Server.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(SptDir)\SPT_Runtime\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SemanticVersioning">
+      <HintPath>$(SptDir)\SPT_Runtime\SemanticVersioning.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="config\config.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="package.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="DeployAndPackage" AfterTargets="Build" Condition="'$(SkipDeploy)' != 'true'">
+    <!-- Deploying into a game folder is OFF by default. Build with -p:DeployToSpt=true to copy into $(SptDir). The zip is always built. -->
+    <MakeDir Directories="$(ServerModDir)" Condition="'$(DeployToSpt)' == 'true' And Exists('$(SptDir)\SPT_Runtime\user\mods')" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ServerModDir)" SkipUnchangedFiles="false" Retries="3" RetryDelayMilliseconds="500"
+          Condition="'$(DeployToSpt)' == 'true' And Exists('$(SptDir)\SPT_Runtime\user\mods')" />
+    <Copy SourceFiles="$(ProjectDir)package.json" DestinationFolder="$(ServerModDir)" SkipUnchangedFiles="true"
+          Condition="'$(DeployToSpt)' == 'true' And Exists('$(SptDir)\SPT_Runtime\user\mods')" />
+
+    <!-- Clean release zip at Server\bin\GoobsExtendedRaids.zip -->
+    <PropertyGroup>
+      <ZipFilePath>$(ProjectDir)bin\GoobsExtendedRaids.zip</ZipFilePath>
+      <TempPackageDir>$(ProjectDir)obj\Package</TempPackageDir>
+    </PropertyGroup>
+    <RemoveDir Directories="$(TempPackageDir)" />
+    <MakeDir Directories="$(ProjectDir)bin" />
+    <MakeDir Directories="$(TempPackageDir)\SPT_Runtime\user\mods\GoobsExtendedRaids\config" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(TempPackageDir)\SPT_Runtime\user\mods\GoobsExtendedRaids" />
+    <Copy SourceFiles="$(ProjectDir)package.json" DestinationFolder="$(TempPackageDir)\SPT_Runtime\user\mods\GoobsExtendedRaids" />
+    <Copy SourceFiles="$(ProjectDir)config\config.json" DestinationFolder="$(TempPackageDir)\SPT_Runtime\user\mods\GoobsExtendedRaids\config" />
+    <ZipDirectory SourceDirectory="$(TempPackageDir)" DestinationFile="$(ZipFilePath)" Overwrite="true" />
+    <RemoveDir Directories="$(TempPackageDir)" />
+    <Message Text="--- GoobsExtendedRaids packaged at: $(ZipFilePath) ---" Importance="high" />
+  </Target>
+
+</Project>
