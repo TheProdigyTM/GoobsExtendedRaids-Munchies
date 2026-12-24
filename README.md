@@ -20,6 +20,8 @@ Players pick the changes up automatically the next time they launch the game (th
 | `munchies.enabled` | Turns the slower hunger and thirst on or off. |
 | `munchies.energyDrainMultiplier` | 1.0 is vanilla, 0.5 is half as fast, 0 is no drain. |
 | `munchies.hydrationDrainMultiplier` | Same, for water. |
+| `munchies.destroyedStomachEnergyFactor` | How much faster food drains when your stomach is blacked out. 5 is vanilla. Stacks with the multiplier above. |
+| `munchies.destroyedStomachHydrationFactor` | Same, for water. |
 | `verboseLog` | Extra log lines. |
 
 Restart the server after changing the config.

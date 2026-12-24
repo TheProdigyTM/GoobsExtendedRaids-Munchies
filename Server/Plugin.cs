@@ -20,7 +20,7 @@ public sealed record ExtendedRaidsMetadata : IModMetadata
     public string Name { get; init; } = "Goob's Extended Raids and Munchies";
     public string Author { get; init; } = "TheProdigalGoob";
     public List<string> Contributors { get; init; } = [];
-    public Version Version { get; init; } = new("1.0.0");
+    public Version Version { get; init; } = new("1.1.0");
     public Range SptVersion { get; init; } = new("~5.0.0");
     public bool HasPrepatcher { get; init; }
     public List<string> Incompatibilities { get; init; } = [];
@@ -43,6 +43,10 @@ public sealed class MunchiesConfig
     [JsonPropertyName("enabled")] public bool Enabled { get; set; } = true;
     [JsonPropertyName("energyDrainMultiplier")] public double EnergyDrainMultiplier { get; set; } = 0.5;
     [JsonPropertyName("hydrationDrainMultiplier")] public double HydrationDrainMultiplier { get; set; } = 0.5;
+    // How much faster you starve/dehydrate when your stomach is blacked out. 5 = vanilla. This stacks with the multipliers above
+    // (blacked-out drain = normal drain x this factor), so with the default 0.5 multiplier a factor of 5 still means 2.5x vanilla normal drain.
+    [JsonPropertyName("destroyedStomachEnergyFactor")] public double DestroyedStomachEnergyFactor { get; set; } = 5;
+    [JsonPropertyName("destroyedStomachHydrationFactor")] public double DestroyedStomachHydrationFactor { get; set; } = 5;
 }
 
 public sealed class ExtendedRaidsConfig
@@ -302,7 +306,20 @@ public sealed class Plugin(
         var m = Cfg.Munchies;
         var e = Scale(existence, "EnergyDamage", m.EnergyDrainMultiplier);
         var h = Scale(existence, "HydrationDamage", m.HydrationDrainMultiplier);
-        logger.Info($"[ExtendedRaids] Munchies on: food drain {e}, water drain {h}.");
+        var de = SetValue(existence, "DestroyedStomachEnergyTimeFactor", m.DestroyedStomachEnergyFactor);
+        var dh = SetValue(existence, "DestroyedStomachHydrationTimeFactor", m.DestroyedStomachHydrationFactor);
+        logger.Info($"[ExtendedRaids] Munchies on: food drain {e}, water drain {h}. Blacked stomach: food {de}, water {dh}.");
+    }
+
+    private static string SetValue(object target, string propName, double value)
+    {
+        var prop = target.GetType().GetProperty(propName);
+        if (prop is null || !prop.CanRead || !prop.CanWrite) return $"{propName} not found (unchanged)";
+        double v = value < 0 ? 0 : value;
+        var raw = prop.GetValue(target);
+        string before = raw is null ? "unset" : Convert.ToDouble(raw).ToString();
+        prop.SetValue(target, ConvertForProperty(v, prop.PropertyType));
+        return $"x{v} (was {before})";
     }
 
     private static string Scale(object target, string propName, double multiplier)

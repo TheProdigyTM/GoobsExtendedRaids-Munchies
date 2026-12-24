@@ -16,7 +16,9 @@
   "munchies": {
     "enabled": true,
     "energyDrainMultiplier": 0.5,
-    "hydrationDrainMultiplier": 0.5
+    "hydrationDrainMultiplier": 0.5,
+    "destroyedStomachEnergyFactor": 5,
+    "destroyedStomachHydrationFactor": 5
   },
   "verboseLog": false
 }
