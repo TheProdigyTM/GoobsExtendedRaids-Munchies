@@ -30,5 +30,9 @@ Restart the server after changing the config.
 - If another mod (SVM and friends) also extends raid times, turn one of them off so you do not stack them. The stock-time guard catches most overlaps, but it is cleaner to pick one.
 - Map names in the config are the in-game ids (`bigmap`, `factory4_day`, `laboratory`, `lighthouse`, `rezervbase`, `sandbox`, `shoreline`, `tarkovstreets`, `woods`, and so on). The server log prints each one as it is extended.
 
+## Questions, bugs, ideas?
+Join the Goob's Workshop Discord: https://discord.gg/S4J2jrF7q2
+All my mods are free. Bug reports and requests are welcome there.
+
 ## License
 MIT.
